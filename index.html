@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Harbor Coffee</title>
+  <style>
+    body { font-family: Georgia, serif; margin: 3rem auto; max-width: 32rem; color: #2b2b2b; }
+    h1 { letter-spacing: 0.04em; }
+    .blend { display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #ddd; }
+    button { padding: 0.4rem 0.9rem; border-radius: 6px; border: 1px solid #2b2b2b; background: #fff; cursor: pointer; }
+    #cart { margin-top: 2rem; font-size: 1.1rem; }
+    .total {font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1> Harbor Coffee</h1>
+  <p>Roasted Tuesdays in Halifax. Free shipping over $40.</p>
+  <div class="blend"><span>Ketch Harbour Dark, 250g</span><span>$17</span><button data-price="17">Add to cart</button></div>
+  <div class="blend"><span>Point Pleasant Medium, 250g</span><span>>$16</span><button data-price="16">Add to cart</button></div>
+  <div class="blend"><span>Lawrencetown Light, 250g</span><span>>$18</span><button data-price="18">Add to cart</button></div>
+  <div id="cart">Cart: <span id="count">0</span> items, total <span id="total" class="total">$0</span></div>
+  <p id="shipping"></p>
+  <script>
+    const cart = [];
+    document.querySelectorAll("button[data-price]").forEach((button) => {
+      button.addEventListener("click", () => {
+        cart.push(Number(button.dataset.price));
+        document.getElementById("count").textContent = cart.length;
+        const total = cart.reduce((sum, price) => sum + price, 0);
+        document.getElementById("total").textContent = "$" + total;
+        document.getElementById("shipping").textContent = total >=40 ? "Free shipping" : "";
+      });
+    });
+  </script>
+</body>
+</html>
