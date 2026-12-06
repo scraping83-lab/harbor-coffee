@@ -1,0 +1,40 @@
+name: Ordering page
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: npm install
+      - name: Install the broswer
+        run: npx playwright install --with-deps chromium
+      - name: Run the ordering tests
+        run: npx playwright test
+      - name: Failures
+        if: failure()
+        run: | 
+          echo "## Failed tests" >> "$GITHUB_STEP_SUMMARY"
+          for file in test-results/*/error-context.md; do
+            [ -f "$file" ] || echo "No test results were produced." >> "$GITHUB_STEP_SUMMARY"
+            [ -f "$file" ] || continue
+            echo "### $(dirname "$file" | xargs basename)" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            head -40 "$file" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+          
